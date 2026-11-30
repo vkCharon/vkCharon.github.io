@@ -59,3 +59,20 @@ if (form) {
   form.addEventListener('submit', event => { event.preventDefault(); filter(true); });
   form.addEventListener('reset', () => requestAnimationFrame(() => filter(true)));
 }
+
+// Footer content appears once the reader reaches the end of the page.
+// Without JavaScript it is simply visible.
+const footer = document.querySelector('body > footer');
+const showFooter = () => {
+  footer.dataset.reveal = 'shown';
+  removeEventListener('scroll', revealAtEnd);
+  removeEventListener('resize', revealAtEnd);
+};
+function revealAtEnd() {
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) showFooter();
+}
+footer.dataset.reveal = 'pending';
+footer.addEventListener('focusin', showFooter, { once: true });
+addEventListener('scroll', revealAtEnd, { passive: true });
+addEventListener('resize', revealAtEnd, { passive: true });
+revealAtEnd();

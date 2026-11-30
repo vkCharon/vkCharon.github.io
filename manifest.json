@@ -3,7 +3,7 @@
   "name": "ChR_Design (Prototype)",
   "namespace": "ChR",
   "files": [
-    "blog.md",
+    "ChR_Design (Prototype)/blog.md",
     "components/Button/README.md",
     "components/LowerThird/README.md",
     "components/PostCard/README.md",
