@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-theme="dark">
+<html lang="zh-Hant" data-theme="dark"{% if page.home %} class="no-scrollbar"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,7 +17,7 @@
   <div class="screen">
     <header class="mast frame">
       <a class="brand" href="{{ '/' | relative_url }}" aria-label="ChR 平面誌首頁"><img src="{{ '/assets/mark.svg' | relative_url }}" width="40" height="40" alt=""></a>
-      <span class="imprint label" lang="en">Independent<br>field journal</span>
+      <span class="imprint">維/卡戎</span>
       <div class="mast-actions">
         {% unless page.home %}
           <nav aria-label="主要導覽">
