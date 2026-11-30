@@ -46,7 +46,9 @@ for file, page in pages.items():
     assert any(d.get("property") == "og:image" for _, d in page.tags), file
     assert any(d.get("name", d.get("property")) == "twitter:card" for _, d in page.tags), file
     assert any(d.get("rel") == "canonical" and d.get("href") == url for _, d in page.tags), file
-    for _, data in page.tags:
+    for tag, data in page.tags:
+        if tag == "link" and "alternate" in data.get("rel", "").split():
+            assert data.get("type") not in {"application/rss+xml", "application/atom+xml"}, file
         for attr in ("href", "src"):
             if attr not in data:
                 continue
@@ -60,13 +62,17 @@ for file, page in pages.items():
             if dest in pages and target.fragment:
                 assert unquote(target.fragment) in pages[dest].ids, f"{url}: {data[attr]}"
 
-feed = ET.parse(root / "feed.xml")
-items = feed.findall("./channel/item/link")
-assert items, "RSS needs published articles"
+assert not (root / "feed.xml").exists(), "unexpected legacy subscription endpoint"
+for xml in root.rglob("*"):
+    if xml.suffix.lower() in {".xml", ".rss", ".atom"} and xml.is_file():
+        assert ET.parse(xml).getroot().tag not in {"rss", "{http://www.w3.org/2005/Atom}feed"}, xml
+
 ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 locations = {node.text for node in ET.parse(root / "sitemap.xml").findall("s:url/s:loc", ns)}
-for link in items:
-    assert link.text in locations and (root / urlsplit(link.text).path[1:] / "index.html") in pages
-for private in ("README.md", "Gemfile", "components", "scripts"):
+posts = {f"{origin}/{file.parent.relative_to(root).as_posix()}/" for file in (root / "posts").glob("*/index.html")}
+cards = {urljoin(origin, d["href"]) for tag, d in pages[root / "posts/index.html"].tags
+         if tag == "a" and "card-link" in d.get("class", "").split()}
+assert posts and posts == cards and posts <= locations, "article pages, index or sitemap disagree"
+for private in ("README.md", "Gemfile", "components", "scripts", "ChR_Design (Prototype)"):
     assert not (root / private).exists(), f"unexpected public source: {private}"
-print(f"Verified {len(pages)} HTML pages, internal links, metadata and {len(items)} RSS entries.")
+print(f"Verified {len(pages)} HTML pages, internal links, metadata, {len(posts)} articles and no subscription feed.")

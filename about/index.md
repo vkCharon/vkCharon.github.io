@@ -26,5 +26,5 @@ description: 關於平面誌的作者、實作領域、出版經歷與聯絡方�
 
 勘誤、無障礙問題或文章建議，請透過[網站的 GitHub Issues]({{ site.repo_url }}/issues) 聯絡。這是公開管道，請不要留下私人資料。
 
-[GitHub 作者主頁]({{ site.profile_url }}) · [訂閱 RSS]({{ '/feed.xml' | relative_url }})
+[GitHub 作者主頁]({{ site.profile_url }})
 </div>

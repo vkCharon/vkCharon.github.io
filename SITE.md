@@ -1,6 +1,6 @@
 # ChR 平面誌
 
-A Traditional Chinese field journal at <https://vkcharon.github.io/>. Read the [articles](https://vkcharon.github.io/posts/), browse the [case studies](https://vkcharon.github.io/projects/), or subscribe via [RSS](https://vkcharon.github.io/feed.xml).
+A Traditional Chinese field journal at <https://vkcharon.github.io/>. The homepage links to the [articles](https://vkcharon.github.io/posts/), [case studies](https://vkcharon.github.io/projects/), and [author](https://vkcharon.github.io/about/).
 
 ## Repository analysis
 
@@ -8,9 +8,9 @@ The starting checkout contained only `README.md`. Pages was already enabled for 
 
 ## Recommended architecture
 
-GitHub Pages' native Jekyll build fits this repository better than introducing an Astro build and a second deployment pipeline. Markdown and Liquid generate standalone HTML, RSS and a sitemap. The reader needs no account, token, server, or JavaScript framework. JavaScript progressively adds local search, a heading-linked table of contents and a persistent theme control. Graphite is the first-visit theme; Canvas is opt-in. Navigation, posts and project pages remain usable without scripting.
+GitHub Pages' native Jekyll build fits this repository better than introducing an Astro build and a second deployment pipeline. Markdown and Liquid generate standalone HTML and a sitemap. The reader needs no account, token, server, or JavaScript framework. JavaScript progressively adds local search, a heading-linked table of contents and a persistent theme control. Graphite is the first-visit theme; Canvas is opt-in. Navigation, posts and project pages remain usable without scripting.
 
-Homepage activity is a **publication snapshot**, not a browser-side API feed: it shows the build time, the published revision when Pages supplies it, and links to repository activity. Project source links target the relevant code in this repository. No third-party activity widgets, analytics or remote font services are loaded.
+The homepage shows only the Hero. Interior pages retain the shared navigation. Native CSS uses [Material Web's MD3 token roles](https://github.com/material-components/material-web/tree/main/docs/theming) with the site's palette and typefaces; no runtime component library is needed.
 
 ## Folder structure
 
@@ -27,7 +27,7 @@ assets/               Site CSS, JavaScript, fonts, favicon and share image
 scripts/check.py      Offline check of generated routes, links and metadata
 index.html            Homepage
 404.html              Not-found page
-feed.xml, robots.txt  Feed template and crawler entry point
+robots.txt            Crawler entry point
 Gemfile, Gemfile.lock Local preview dependencies
 ```
 
@@ -36,7 +36,7 @@ Gemfile, Gemfile.lock Local preview dependencies
 1. Retain the domain and native publishing method; introduce an explicit homepage in place of the README fallback.
 2. Render the shell, typography, two themes, geometric artwork and reading layout using site-specific CSS. Only public, newly implemented site assets belong in Git.
 3. Generate indexes and discovery metadata from articles and case studies. Article dates, labels and descriptions have a single source of truth.
-4. Enhance the static archive with URL-addressable search and filters. Check keyboard interactions, mobile reflow, restored filters, the no-JavaScript reading path, feeds and canonical links.
+4. Enhance the static archive with URL-addressable search and filters. Check keyboard interactions, mobile reflow, restored filters, the no-JavaScript reading path, sitemap coverage and canonical links.
 5. Push site changes to `main`. Check the **Pages build and deployment** result before treating the work as published.
 
 ## Files created and modified
@@ -48,7 +48,7 @@ The site source and local build files in the tree above are new. Also new: `.git
 The individual files in this repository are the complete editable sources. To export them, including the binary font subsets and 1200×630 social image:
 
 ```sh
-git archive --format=zip --output=../chr-site-source.zip origin/journal
+git archive --format=zip --output=../chr-site-source.zip HEAD -- .gitignore _config.yml _layouts components _posts _projects about posts projects assets scripts index.html 404.html robots.txt Gemfile Gemfile.lock SITE.md
 ```
 
 ## Deployment guide
@@ -79,11 +79,10 @@ date: 2026-11-20 04:00:00 +0000
 categories: [構成]
 tags: [CSS, 排版]
 serial: "04"
-featured: false
 ---
 ```
 
-Write the body below the front matter. Use `##`/`###` headings for the TOC, a single category per post and short tags. Reading time is a character-based estimate for Chinese prose. Select `featured: true` for up to three homepage picks; the newest featured articles are shown first. Optional `cover` and `cover_alt` fields replace the category motif; author small 16:9 WebP/AVIF thumbnails. Use meaningful alt text for informative images (empty for decorative ones). For body images supply intrinsic `width` and `height` and `loading="lazy"` below the fold.
+Write the body below the front matter. Use `##`/`###` headings for the TOC, a single category per post and short tags. Reading time is a character-based estimate for Chinese prose. Optional `cover` and `cover_alt` fields replace the category motif; author small 16:9 WebP/AVIF thumbnails. Use meaningful alt text for informative images (empty for decorative ones). For body images supply intrinsic `width` and `height` and `loading="lazy"` below the fold.
 
 ### Publish a case study
 
