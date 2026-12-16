@@ -1,6 +1,6 @@
 ---
 title: 關於 ChR
-description: 關於平面誌的作者、實作領域、出版經歷與聯絡方式。
+description: 關於平面誌的作者、實作領域與聯絡方式。
 ---
 <div class="reader prose" markdown="1">
 <p class="kicker label">Index 03 / Colophon</p>
@@ -14,13 +14,6 @@ description: 關於平面誌的作者、實作領域、出版經歷與聯絡方�
 - **網頁構成**　用字級、留白與幾何形狀建立閱讀順序。
 - **前端實作**　用語意化 HTML、CSS 與少量 JavaScript 做出可以直接操作的範例。
 - **靜態出版**　用 Markdown 寫作，讓版本控制同時留下編輯紀錄。
-
-## 出版時間軸
-
-<ol class="timeline">
-  <li><time class="data" datetime="2026-11-19">2026.11.19</time><strong>建立刊物版本庫</strong><p>網站從一份 README 起步，先有地址，再有版面。</p></li>
-  <li><time class="data" datetime="2026-11-20">2026.11.20</time><strong>平面誌創刊</strong><p>文章索引、專案筆記與訂閱動線在同一個靜態站點會合。</p></li>
-</ol>
 
 ## 聯絡 {#contact}
 

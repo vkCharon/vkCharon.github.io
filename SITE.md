@@ -1,6 +1,6 @@
 # ChR 平面誌
 
-A Traditional Chinese field journal at <https://vkcharon.github.io/>. The homepage links to the [articles](https://vkcharon.github.io/posts/), [case studies](https://vkcharon.github.io/projects/), and [author](https://vkcharon.github.io/about/).
+A Traditional Chinese field journal at <https://vkcharon.github.io/>. The homepage links to the [index](https://vkcharon.github.io/posts/), where articles and case studies are searched together, and to the [author](https://vkcharon.github.io/about/). The former portfolio address `/projects/` forwards to that index; every article and case-study permalink is unchanged.
 
 ## Repository analysis
 
@@ -8,9 +8,9 @@ The starting checkout contained only `README.md`. Pages was already enabled for 
 
 ## Recommended architecture
 
-GitHub Pages' native Jekyll build fits this repository better than introducing an Astro build and a second deployment pipeline. Markdown and Liquid generate standalone HTML and a sitemap. The reader needs no account, token, server, or JavaScript framework. JavaScript progressively adds local search, a heading-linked table of contents and a persistent theme control. Graphite is the first-visit theme; Canvas is opt-in. Navigation, posts and project pages remain usable without scripting.
+GitHub Pages' native Jekyll build fits this repository better than introducing an Astro build and a second deployment pipeline. Markdown and Liquid generate standalone HTML and a sitemap. The reader needs no account, token, server, or JavaScript framework. JavaScript progressively adds local search, a heading-linked table of contents and a persistent theme control. The theme control is drawn as Malevich's Black Square (ink canvas, paper square: a black ground with a white square in Canvas, the original painting in Graphite) and keeps an accessible name and pressed state. Graphite is the first-visit theme; Canvas is opt-in. Navigation, posts and project pages remain usable without scripting.
 
-The homepage shows only the Hero. From 960px wide its copy sits on the left and the composition plate runs from the header to the fold and off the right edge; on narrower screens the plate follows the copy and bleeds to both edges. The homepage hides its scrollbar; wheel, touch and keyboard scrolling still work. Interior pages retain the shared navigation and native scrollbars. The header and main area fill the first screen, so the footer starts below the fold; its content slides in once the reader scrolls to the end (fade only with reduced motion, always visible without JavaScript). Header and footer side insets are 16px, then 32px from 640px wide and 85px from 1200px wide; the main column never has a smaller margin. Keyboard focus follows Material Web's `md-focus-ring` (a 3px ring 2px outside the control that grows to 8px and settles; static with reduced motion) in the design system's focus colour. Native CSS uses [Material Web's MD3 token roles](https://github.com/material-components/material-web/tree/main/docs/theming) with the site's palette and typefaces; no runtime component library is needed.
+The header's mark and the imprint 維/卡戎 are one home link with a single tab stop. The homepage shows only the Hero. From 960px wide its copy sits on the left and the static composition plate runs from the header to the fold and off the right edge; on narrower screens the plate follows the copy and bleeds to both edges. On the first view in a tab the masthead plays once: 平 holds, 面誌 is drawn out to its right, then Field Notes drops out beneath (skipped with reduced motion or without JavaScript). The homepage links stay plain until hovered or focused, when the persona plane and its echo slide in. Every page except the 404 hides its scrollbars; wheel, touch and keyboard scrolling still work. Interior pages retain the shared navigation; moving between them, a persona plane cuts across along the −12° axis and gives way to the next page (a cross-document view transition: a 120ms fade with reduced motion, an ordinary navigation where unsupported). The footer is one centred column: outbound links, then ChR 維/卡戎. The header and main area fill the first screen, so the footer starts below the fold; its content slides in once the reader scrolls to the end (fade only with reduced motion, always visible without JavaScript). Header and footer side insets are 16px, then 32px from 640px wide and 85px from 1200px wide; the main column never has a smaller margin. Keyboard focus follows Material Web's `md-focus-ring` (a 3px ring 2px outside the control that grows to 8px and settles; static with reduced motion) in the design system's focus colour. Native CSS uses [Material Web's MD3 token roles](https://github.com/material-components/material-web/tree/main/docs/theming) with the site's palette and typefaces; no runtime component library is needed.
 
 ## Folder structure
 
@@ -20,9 +20,9 @@ _layouts/             Page shell and shared reading layout
 components/           Reusable article card and reading-time estimate
 _posts/               Dated Markdown articles → /posts/<slug>/
 _projects/            Markdown case studies → /projects/<name>/
-about/index.md        Biography, practice timeline and contact
-posts/index.html      Searchable article index
-projects/index.html   Portfolio index
+about/index.md        Biography, practice areas and contact
+posts/index.html      Shared index: search, category and tags across articles and case studies
+projects/index.html   Forwarding page from the former portfolio address
 assets/               Site CSS, JavaScript, fonts, favicon and share image
 scripts/check.py      Offline check of generated routes, links and metadata
 index.html            Homepage
@@ -36,7 +36,7 @@ Gemfile, Gemfile.lock Local preview dependencies
 1. Retain the domain and native publishing method; introduce an explicit homepage in place of the README fallback.
 2. Render the shell, typography, two themes, geometric artwork and reading layout using site-specific CSS. Only public, newly implemented site assets belong in Git.
 3. Generate indexes and discovery metadata from articles and case studies. Article dates, labels and descriptions have a single source of truth.
-4. Enhance the static archive with URL-addressable search and filters. Check keyboard interactions, mobile reflow, restored filters, the no-JavaScript reading path, sitemap coverage and canonical links.
+4. Enhance the static archive with URL-addressable search and filters: a query, one category and any number of tags across articles and case studies, all reset by one clear control, with an empty state that offers the same reset. Check keyboard interactions, mobile reflow, restored filters, the no-JavaScript reading path, sitemap coverage and canonical links.
 5. Push site changes to `main`. Check the **Pages build and deployment** result before treating the work as published.
 
 ## Files created and modified
@@ -86,7 +86,7 @@ Write the body below the front matter. Use `##`/`###` headings for the TOC, a si
 
 ### Publish a case study
 
-Copy a Markdown file in `_projects/`. Set `title`, `description`, `date`, a quoted two-digit `serial`, `stack`, and `repository_link` pointing at the case's public source. The filename becomes the case-study slug. Experience and contact details are edited separately in `about/index.md`.
+Copy a Markdown file in `_projects/`. Set `title`, `description`, `date`, one of the article `categories`, a quoted two-digit `serial`, `stack` (the index treats it as tags), and `repository_link` pointing at the case's public source. The filename becomes the case-study slug. Experience and contact details are edited separately in `about/index.md`.
 
 ## Future enhancements
 

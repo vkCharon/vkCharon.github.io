@@ -70,9 +70,15 @@ for xml in root.rglob("*"):
 ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 locations = {node.text for node in ET.parse(root / "sitemap.xml").findall("s:url/s:loc", ns)}
 posts = {f"{origin}/{file.parent.relative_to(root).as_posix()}/" for file in (root / "posts").glob("*/index.html")}
+cases = {f"{origin}/{file.parent.relative_to(root).as_posix()}/" for file in (root / "projects").glob("*/index.html")}
 cards = {urljoin(origin, d["href"]) for tag, d in pages[root / "posts/index.html"].tags
          if tag == "a" and "card-link" in d.get("class", "").split()}
-assert posts and posts == cards and posts <= locations, "article pages, index or sitemap disagree"
+assert posts and cases and posts | cases == cards and cards <= locations, "article and case-study pages, index or sitemap disagree"
+# The retired portfolio address must keep working by forwarding to the shared index.
+refresh = [d.get("content", "") for tag, d in pages[root / "projects/index.html"].tags
+           if tag == "meta" and d.get("http-equiv") == "refresh"]
+assert refresh and refresh[0].endswith("url=/posts/"), "/projects/ must forward to /posts/"
+assert f"{origin}/projects/" not in locations, "the forwarding page belongs outside the sitemap"
 for private in ("README.md", "Gemfile", "components", "scripts", "ChR_Design (Prototype)"):
     assert not (root / private).exists(), f"unexpected public source: {private}"
-print(f"Verified {len(pages)} HTML pages, internal links, metadata, {len(posts)} articles and no subscription feed.")
+print(f"Verified {len(pages)} HTML pages, internal links, metadata, {len(posts)} articles, {len(cases)} case studies and no subscription feed.")

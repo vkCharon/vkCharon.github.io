@@ -1,14 +1,28 @@
 <!doctype html>
-<html lang="zh-Hant" data-theme="dark"{% if page.home %} class="no-scrollbar"{% endif %}>
+<html lang="zh-Hant" data-theme="dark"{% unless page.url == '/404.html' %} class="no-scrollbar"{% endunless %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if page.redirect_to %}<meta http-equiv="refresh" content="0; url={{ page.redirect_to | relative_url }}">
+  <meta name="robots" content="noindex">{% endif %}
   {% seo %}
   <link rel="icon" href="{{ '/assets/mark.svg' | relative_url }}" type="image/svg+xml">
   <script>
     try { if (localStorage.getItem('chr-theme') === 'light') document.documentElement.dataset.theme = 'light'; }
     catch (error) { console.info('Theme storage unavailable:', error.name); }
+    {%- if page.home %}
+    // The masthead intro plays once per tab session, never with reduced motion.
+    try {
+      if (!sessionStorage.getItem('chr-intro') && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        sessionStorage.setItem('chr-intro', '1');
+        document.documentElement.classList.add('first-visit');
+      }
+    } catch (error) { console.info('Intro skipped:', error.name); }
+    {%- endif %}
   </script>
+  {%- unless page.home %}
+  <style>@view-transition { navigation: auto; }</style>
+  {%- endunless %}
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
   <script defer src="{{ '/assets/site.js' | relative_url }}"></script>
 </head>
@@ -16,30 +30,27 @@
   <a class="skip" href="#main">跳到主要內容</a>
   <div class="screen">
     <header class="mast frame">
-      <a class="brand" href="{{ '/' | relative_url }}" aria-label="ChR 平面誌首頁"><img src="{{ '/assets/mark.svg' | relative_url }}" width="40" height="40" alt=""></a>
-      <span class="imprint">維/卡戎</span>
+      <a class="brand" href="{{ '/' | relative_url }}"{% if page.home %} aria-current="page"{% endif %}><img src="{{ '/assets/mark.svg' | relative_url }}" width="40" height="40" alt="ChR 平面誌首頁"><span class="imprint">維/卡戎</span></a>
       <div class="mast-actions">
         {% unless page.home %}
           <nav aria-label="主要導覽">
-            {% assign routes = '/posts/|/projects/|/about/' | split: '|' %}
-            {% assign labels = '文章|專案|關於' | split: '|' %}
-            {% for route in routes %}
-              <a href="{{ route | relative_url }}"{% if page.url == route %} aria-current="page"{% elsif page.url contains route %} aria-current="location"{% endif %}>{{ labels[forloop.index0] }}</a>
-            {% endfor %}
+            {%- comment -%} Articles and case studies share one index, so both mark 文章 as the current section. {%- endcomment -%}
+            <a href="{{ '/posts/' | relative_url }}"{% if page.url == '/posts/' %} aria-current="page"{% elsif page.collection == 'posts' or page.collection == 'projects' %} aria-current="location"{% endif %}>文章</a>
+            <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>關於</a>
           </nav>
         {% endunless %}
-        <button id="theme" type="button" aria-pressed="false" hidden>淺色模式</button>
+        <button id="theme" type="button" aria-pressed="false" hidden><span class="sr-only">淺色模式</span></button>
       </div>
     </header>
     <main id="main" class="wrap{% if page.home %} home{% endif %}" tabindex="-1">{{ content }}</main>
   </div>
   <footer>
     <div class="frame foot">
-      <div><b class="brand">ChR</b><p>維/卡戎 <span class="label" lang="en">| Field journal</span></p></div>
       <nav aria-label="頁尾導覽">
         <a href="{{ site.profile_url }}">GitHub</a>
         <a href="{{ '/about/#contact' | relative_url }}">聯絡</a>
       </nav>
+      <p class="sign"><b class="brand">ChR</b><span>維/卡戎</span></p>
     </div>
   </footer>
 </body>

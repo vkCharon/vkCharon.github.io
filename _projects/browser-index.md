@@ -2,6 +2,7 @@
 title: 不連伺服器的文章篩選器
 description: 用原生表單篩選已經下載的文章卡片，保留可分享的查詢與鍵盤操作。
 date: 2026-11-20
+categories: [前端]
 serial: "02"
 stack: [JavaScript, HTML, URLSearchParams]
 repository_link: https://github.com/vkCharon/vkCharon.github.io/blob/main/assets/site.js

@@ -45,6 +45,10 @@
   --md-focus-ring-active-width: 8px;
   --md-focus-ring-outward-offset: 2px;
   --md-focus-ring-duration: 600ms;
+  /* Design-system motion: echo is the Futurist speed trail; planes travel on one axis with one curve. */
+  --echo: -6px 0 0 0 rgba(176, 54, 82, .55), -12px 0 0 0 rgba(176, 54, 82, .25);
+  --tilt-axis: -12deg;
+  --ease-plane: cubic-bezier(.2, .8, .2, 1);
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -58,6 +62,7 @@
   --md-sys-color-primary-container: #f1e0e4;
   --md-sys-color-on-primary-container: #7b1730;
   --steel: #9c9497;
+  --echo: -6px 0 0 0 rgba(123, 23, 48, .45), -12px 0 0 0 rgba(123, 23, 48, .2);
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -67,7 +72,7 @@ body { background: var(--paper); color: var(--ink); margin: 0; font: var(--md-sy
 a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 /* Keyboard focus follows Material Web's md-focus-ring: it grows to the active width, then settles. */
-:focus-visible {
+:focus-visible, .chip-row input:focus-visible + span {
   outline: var(--md-focus-ring-width) solid var(--md-focus-ring-color);
   outline-offset: var(--md-focus-ring-outward-offset);
   animation: md-focus-ring-grow calc(var(--md-focus-ring-duration) * .25) var(--md-sys-motion-easing-emphasized),
@@ -97,38 +102,45 @@ h3 { font-size: 1.125rem; line-height: 1.55; }
 .kicker { color: var(--link); margin-bottom: 12px; }
 .skip { position: absolute; z-index: 3; left: var(--inset); top: 14px; transform: translateY(-180%); padding: 10px 24px; background: var(--tint); color: var(--link); font-weight: 600; text-decoration: none; }
 .skip:focus { transform: none; }
-.mast { display: flex; align-items: center; gap: 16px; min-height: 72px; border-bottom: 1px solid var(--rule); }
+.mast { display: flex; align-items: center; gap: 16px; min-height: 72px; border-bottom: 1px solid var(--rule); background: var(--paper); }
 .brand { color: inherit; text-decoration: none; font: 800 2rem/1 var(--display); letter-spacing: -.05em; }
-.mast .brand { position: relative; flex: none; display: block; inline-size: 40px; block-size: 40px; }
-/* Extends the hit area to 48px without moving the icon off the inset. */
-.mast .brand::before { content: ""; position: absolute; inset: -4px; }
-.mast .brand img { display: block; }
-.imprint { padding-left: 16px; border-left: 1px solid var(--edge); color: var(--quiet); font: 500 .875rem/28px var(--sans); letter-spacing: .08em; }
+/* The mark and the imprint form one home link: one target, one tab stop. */
+.mast .brand { display: inline-flex; align-items: center; gap: 16px; min-height: 48px; flex: none; font: inherit; letter-spacing: normal; }
+.mast .brand img { display: block; flex: none; }
+.imprint { padding-left: 16px; border-left: 1px solid var(--edge); color: var(--quiet); font: 500 .875rem/28px var(--sans); letter-spacing: .08em; text-decoration: underline transparent; text-underline-offset: 6px; transition: color 120ms linear; }
+.mast .brand:hover .imprint { color: var(--ink); text-decoration-color: var(--link); }
 .mast-actions, .mast nav, .foot nav { display: flex; gap: clamp(8px, 2vw, 24px); align-items: center; }
-.mast-actions, .foot nav { margin-inline-start: auto; }
-.mast nav a, #theme { font-size: .875rem; padding-block: 8px; color: var(--ink); text-decoration: none; }
+.mast-actions { margin-inline-start: auto; }
+.mast nav a { font-size: .875rem; padding-block: 8px; color: var(--ink); text-decoration: none; }
 .mast nav a:hover, .mast nav a[aria-current] { text-decoration: underline; text-decoration-color: var(--link); text-underline-offset: 6px; }
-/* The padding forms the state-layer container; the matching negative margin keeps the label on the inset. */
-#theme { background: none; border: 0; padding-inline: 8px; margin-inline-end: -8px; min-height: 44px; font-family: var(--mono); }
-#theme::before { content: ""; display: inline-block; width: 7px; height: 7px; border: 1px solid; margin-right: 6px; }
-#theme[aria-pressed="true"]::before { background: currentColor; }
+/* Malevich's Black Square: the canvas is ink, the square is paper. Light theme reads as a black
+   ground with a white square; Graphite inverts ink and restores the original painting. */
+#theme { display: grid; place-items: center; inline-size: 44px; block-size: 44px; margin-inline-end: -10px; padding: 0; background: none; border: 0; color: var(--ink); }
+#theme::before { content: ""; inline-size: 26px; block-size: 26px; background: var(--paper); border: 4px solid var(--ink); }
 /* Copy, then a composition plate that bleeds to the screen edges and fills the first screen. */
 .hero { display: flex; flex-direction: column; gap: 32px; padding-top: 40px; }
 .hero h1 { font-size: clamp(3rem, 6.2vw, 8.5rem); line-height: 1.04; font-weight: 800; letter-spacing: -.02em; }
-.hero h1 span { display: block; font-size: .58em; letter-spacing: -.045em; margin-top: .14em; }
+.mh-lead, .mh-rest { display: inline-block; }
+.mh-en { display: block; font-size: .58em; letter-spacing: -.045em; margin-top: .14em; }
 .intro, .dek { color: var(--quiet); max-width: 36em; margin: 24px 0; }
 .intro { max-width: 28em; }
-.button, .quiet { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); }
+.button { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); }
 .button { justify-content: center; padding: 8px 24px; text-decoration: none; border: 1px solid transparent; border-radius: var(--md-sys-shape-corner-none); }
 .primary { color: var(--md-sys-color-on-primary); background: var(--red); }
 .secondary { background: transparent; border-color: var(--edge); color: var(--ink); }
 .secondary:hover { border-color: var(--ink); }
-.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-:where(.button, .hero-actions .quiet, #theme) { position: relative; isolation: isolate; }
-:where(.button, .hero-actions .quiet, #theme)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: currentColor; border-radius: inherit; opacity: 0; pointer-events: none; }
-:where(.button, .hero-actions .quiet, #theme):hover::after { opacity: var(--md-sys-state-hover-state-layer-opacity); }
-:where(.button, .hero-actions .quiet, #theme):focus-visible::after { opacity: var(--md-sys-state-focus-state-layer-opacity); }
-:where(.button, .hero-actions .quiet, #theme):active::after { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; }
+/* Home links read as plain links at rest. Hover or keyboard focus slides the persona plane in
+   from the left with its echo; a tap simply follows the link. */
+.jump { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; margin-inline: -16px; color: var(--ink); font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); text-decoration: underline 1px var(--edge); text-underline-offset: 6px; transition: color 240ms var(--ease-plane), text-decoration-color 240ms var(--ease-plane); }
+.jump::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 240ms var(--ease-plane), box-shadow 240ms var(--ease-plane); }
+.jump:is(:hover, :focus-visible) { color: var(--md-sys-color-on-primary); text-decoration-color: transparent; }
+.jump:is(:hover, :focus-visible)::before { transform: none; box-shadow: var(--echo); }
+:where(.button, #theme) { position: relative; isolation: isolate; }
+:where(.button, #theme)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: currentColor; border-radius: inherit; opacity: 0; pointer-events: none; }
+:where(.button, #theme):hover::after { opacity: var(--md-sys-state-hover-state-layer-opacity); }
+:where(.button, #theme):focus-visible::after { opacity: var(--md-sys-state-focus-state-layer-opacity); }
+:where(.button, #theme):active::after { opacity: var(--md-sys-state-pressed-state-layer-opacity); }
 .specimen { flex: 1 0 auto; display: flex; flex-direction: column; margin-inline: calc(-1 * var(--inset)); background: var(--raised); overflow: hidden; }
 /* A definite flex-basis, not min-height: Chrome resolves cq units to 0 when a size container's height comes from min-height. */
 .print { flex: 1 0 max(200px, 46vw); position: relative; overflow: hidden; container-type: size; }
@@ -137,10 +149,8 @@ h3 { font-size: 1.125rem; line-height: 1.55; }
 .orb { width: 46cqmin; aspect-ratio: 1; background: var(--steel); border-radius: 50%; left: calc(34% - 23cqmin); top: calc(40% - 23cqmin); }
 .slab { width: 128cqmin; height: 32cqmin; background: var(--red); transform: rotate(-12deg); left: calc(80% - 64cqmin); top: calc(62% - 16cqmin); box-shadow: -2.4cqmin 0 color-mix(in srgb,var(--red) 50%,transparent), -4.8cqmin 0 color-mix(in srgb,var(--red) 22%,transparent); }
 .block { width: 18cqmin; aspect-ratio: 1; background: var(--ink); transform: rotate(-12deg); left: calc(72% - 9cqmin); top: calc(20% - 9cqmin); }
-.specimen figcaption { border-top: 1px solid var(--rule); padding: 12px var(--inset); display: flex; justify-content: flex-start; color: var(--quiet); gap: 8px; }
-.section, .case-row { border-top: 1px solid var(--rule); padding-block: 32px 48px; }
-.case-row, .meta, .foot { display: flex; align-items: center; gap: 12px; }
-.quiet { font-size: .875rem; }
+.section { border-top: 1px solid var(--rule); padding-block: 32px 48px; }
+.meta { display: flex; align-items: center; gap: 12px; }
 .grid { display: grid; gap: 32px; }
 .card { min-width: 0; }
 .card-link { display: block; color: var(--ink); text-decoration: none; }
@@ -157,26 +167,37 @@ h3 { font-size: 1.125rem; line-height: 1.55; }
 .tag { display: inline-block; background: var(--tint); color: var(--link); padding: 2px 8px; font-size: .75rem; }
 .card h3 { margin: 8px 0; }
 .card-link:hover h3, .card-link:focus-visible h3 { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
-.card p, .case-row p:not(.kicker) { color: var(--quiet); }
+.card p { color: var(--quiet); }
 .card small { display: block; margin-top: 8px; }
-.timeline { list-style: none; padding: 0; margin: 0; }
 footer { background: var(--ink); color: var(--paper); --md-focus-ring-color: currentColor; }
-.foot { min-height: 136px; padding-block: 24px; flex-wrap: wrap; transition: opacity 240ms cubic-bezier(.2,.8,.2,1), translate 240ms cubic-bezier(.2,.8,.2,1); }
+/* One centred column: outbound links on top, the owner's signature on the line beneath. */
+.foot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 136px; padding-block: 32px; text-align: center; transition: opacity 240ms var(--ease-plane), translate 240ms var(--ease-plane); }
 footer[data-reveal="pending"] .foot { opacity: 0; translate: -24px 0; }
 .foot a { color: inherit; }
-.foot p { margin-top: 8px; font-size: .875rem; }
-.foot p span { margin-left: 6px; }
+.foot nav { flex-wrap: wrap; justify-content: center; }
+.foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.sign { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 12px; font-size: .875rem; }
 .page-head { padding-block: 48px 24px; }
-.filters { display: grid; gap: 16px; align-items: end; }
-.filters label { font-size: .875rem; }
-.filters input, .filters select { display: block; width: 100%; margin-top: 4px; padding: 8px; min-height: 44px; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); }
-#count { margin: 16px 0 24px; }
-.case-row { align-items: start; gap: 24px; }
-.case-row .quiet { margin-left: auto; }
-.case-num { font: 800 clamp(1.75rem, 5vw, 3rem)/1 var(--display); color: var(--quiet); }
-.case-row h2 { font-size: 1.25rem; }
-.case-row p, .tags { margin-top: 8px; }
-.tags { display: flex; gap: 8px; flex-wrap: wrap; font-size: .8125rem; }
+/* The finder: one query field, then category and tag chips. A chosen chip becomes an ink plane
+   and its marker fills in, so state never depends on colour alone. */
+.finder { display: grid; gap: 24px; margin-bottom: 40px; }
+.finder .label { display: block; padding: 0; margin-bottom: 8px; color: var(--quiet); }
+.finder-field { display: flex; gap: 12px; }
+.finder-field input { flex: 1; min-width: 0; min-height: 52px; padding: 12px 16px; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: 1.125rem; }
+.finder-field input::placeholder { color: var(--quiet); opacity: 1; }
+/* Keeps its place so the list never jumps when the first condition appears. */
+.finder[data-active="false"] [data-clear] { visibility: hidden; }
+.chips { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-row label { position: relative; display: inline-flex; }
+.chip-row input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chip-row span { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--edge); color: var(--ink); font: .8125rem/1.4 var(--mono); transition: background-color 120ms linear, border-color 120ms linear, color 120ms linear; }
+.chip-row span::before { content: ""; flex: none; inline-size: 6px; block-size: 6px; border: 1px solid currentColor; }
+.chip-row label:hover span { border-color: var(--ink); }
+.chip-row input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.chip-row input:checked + span::before { background: currentColor; }
+.empty { display: grid; justify-items: start; gap: 16px; padding-block: 32px 48px; border-top: 1px solid var(--rule); }
+.tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: .8125rem; }
 .tags > * { border: 1px solid var(--edge); padding: 3px 8px; }
 .reader { max-width: 640px; margin-inline: auto; padding-block: 48px; overflow-wrap: anywhere; }
 .reader .back { display: inline-block; margin-bottom: 32px; }
@@ -195,19 +216,14 @@ footer[data-reveal="pending"] .foot { opacity: 0; translate: -24px 0; }
 .prose pre { padding: 16px; overflow-x: auto; }
 .toc { margin-top: 32px; border-block: 1px solid var(--rule); padding: 16px 0; }
 .toc ol { margin: 8px 0 0; padding-left: 24px; }
-.timeline li { display: grid; gap: 4px 16px; padding: 16px 0; border-top: 1px solid var(--rule); }
-.timeline p { margin: 0; }
 @media (max-width: 639px) {
-  .imprint { display: none; }
   .mast { gap: 8px; }
-  .case-row { flex-wrap: wrap; }
-  .case-row .quiet { margin: 0; }
-  .foot nav { margin-left: 0; }
+  .mast .brand { gap: 12px; }
+  .imprint { padding-left: 12px; }
 }
 @media (min-width: 640px) {
   :root { --inset: 32px; }
   .grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .filters { grid-template-columns: 2fr 1fr 1fr auto; }
 }
 @media (min-width: 960px) {
   .grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
@@ -216,18 +232,53 @@ footer[data-reveal="pending"] .foot { opacity: 0; translate: -24px 0; }
   .hero-copy { align-self: center; padding-block: 48px; }
   .specimen { margin-inline-start: 0; }
   .print { flex-basis: 0; }
-  .specimen figcaption { padding-inline: 16px; }
 }
 @media (min-width: 1200px) {
   :root { --inset: 85px; }
   .hero .intro { font-size: 1.125rem; }
 }
+/* Masthead, first view in a tab: 平 holds, 面誌 is drawn out from behind it to the right, then
+   Field Notes drops out from under the line. Each part is clipped at its own resting edge, and
+   nothing is hidden outside the animation, so the last frame is the static heading. */
+@media (prefers-reduced-motion: no-preference) {
+  .first-visit .mh-rest { animation: draw-right 560ms var(--ease-plane) 320ms backwards; }
+  .first-visit .mh-en { animation: draw-down 520ms var(--ease-plane) 940ms backwards; }
+}
+@keyframes draw-right {
+  from { transform: translateX(-100%); clip-path: polygon(100% -30%, 130% -30%, 130% 130%, 100% 130%); }
+  to { transform: none; clip-path: polygon(0 -30%, 130% -30%, 130% 130%, 0 130%); }
+}
+@keyframes draw-down {
+  from { transform: translateY(-100%); clip-path: polygon(-10% 100%, 110% 100%, 110% 130%, -10% 130%); }
+  to { transform: none; clip-path: polygon(-10% 0, 110% 0, 110% 130%, -10% 130%); }
+}
+/* Switching between interior pages: a persona plane cuts across the old page along the tilt
+   axis, then gives way to the new one, while the header stays put. The edges run perpendicular
+   to the axis (tan 12° ≈ 0.2126). Browsers without cross-document view transitions just navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  .mast { view-transition-name: mast; }
+  ::view-transition-group(mast) { animation: none; }
+  ::view-transition-old(mast) { display: none; }
+  ::view-transition-new(mast) { animation: none; }
+  ::view-transition-image-pair(root) { background: var(--red); }
+  ::view-transition-old(root) { animation: plane-cut 300ms var(--ease-plane) both; }
+  ::view-transition-new(root) { animation: plane-yield 300ms var(--ease-plane) 140ms both; }
+}
+@keyframes plane-cut {
+  from { clip-path: polygon(-21.26vh 0, 200% 0, 200% 100%, 0 100%); }
+  to { clip-path: polygon(100% 0, 200% 0, 200% 100%, calc(100% + 21.26vh) 100%); }
+}
+@keyframes plane-yield {
+  from { clip-path: polygon(-200% 0, -21.26vh 0, 0 100%, -200% 100%); }
+  to { clip-path: polygon(-200% 0, 100% 0, calc(100% + 21.26vh) 100%, -200% 100%); }
+}
 @media (prefers-reduced-motion: reduce) {
-  :focus-visible { animation: none; }
-  .plate i { transition: none; }
+  :focus-visible, .chip-row input:focus-visible + span { animation: none; }
+  .plate i, .jump, .jump::before, .chip-row span, .imprint { transition: none; }
   .card-link:is(:hover,:focus-visible) .plate i { translate: none; }
   .foot { transition: opacity 120ms linear; }
   footer[data-reveal="pending"] .foot { translate: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 120ms; }
 }
 @media print {
   footer[data-reveal] .foot { opacity: 1; translate: none; }

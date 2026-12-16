@@ -23,41 +23,80 @@ if (toc) {
   toc.hidden = headings.length === 0;
 }
 
-const form = document.querySelector('.filters');
-if (form) {
-  const { q, category, tag } = form.elements;
+// One index searches articles and case studies with the same rules. Every condition
+// lives in a visible control and in the URL; clearing resets all of them together.
+const finder = document.querySelector('.finder');
+if (finder) {
   const clean = value => value.normalize('NFKC').toLowerCase().trim();
-  const cards = Array.from(document.querySelectorAll('[data-entry]'), element => {
-    const tags = JSON.parse(element.dataset.tags);
-    return { element, tags, text: clean(element.textContent + ' ' + tags.join(' ')) };
-  });
-  const fields = [q, category, tag];
+  const search = finder.elements.q;
+  const radios = Array.from(finder.querySelectorAll('input[name="category"]'));
+  const boxes = Array.from(finder.querySelectorAll('input[name="tag"]'));
+  const empty = document.querySelector('#empty');
+  const status = document.querySelector('#status');
+  const entries = Array.from(document.querySelectorAll('[data-entry]'), element => ({
+    element,
+    category: element.dataset.category,
+    tags: JSON.parse(element.dataset.tags),
+    text: clean(element.dataset.search),
+  }));
+  const keys = ['q', 'category', 'tag'];
+
+  // Older links carry a single ?tag= or ?category=. Values without a matching control are
+  // dropped, so no condition can stay active without being shown.
   const params = new URLSearchParams(location.search);
-  for (const field of fields) field.value = params.get(field.name) || '';
-  function filter(updateUrl) {
+  search.value = params.get('q') || '';
+  const category = params.get('category') || '';
+  const knownCategory = radios.some(radio => radio.value === category) ? category : '';
+  for (const radio of radios) radio.checked = radio.value === knownCategory;
+  const wanted = params.getAll('tag');
+  for (const box of boxes) box.checked = wanted.includes(box.value);
+
+  let announce;
+  function apply({ updateUrl = true, speak = true } = {}) {
+    const q = search.value.trim();
+    const terms = clean(q).split(/\s+/).filter(Boolean);
+    const chosen = radios.find(radio => radio.checked)?.value || '';
+    const tags = boxes.filter(box => box.checked).map(box => box.value);
     let visible = 0;
-    for (const { element, tags, text } of cards) {
-      element.hidden = !text.includes(clean(q.value)) ||
-        Boolean(category.value && element.dataset.category !== category.value) ||
-        Boolean(tag.value && !tags.includes(tag.value));
-      if (!element.hidden) visible++;
+    for (const entry of entries) {
+      const match = terms.every(term => entry.text.includes(term)) &&
+        (!chosen || entry.category === chosen) &&
+        tags.every(tag => entry.tags.includes(tag));
+      entry.element.hidden = !match;
+      if (match) visible++;
     }
-    document.querySelector('#count').textContent = `共 ${visible} 篇文章`;
-    document.querySelector('#empty').hidden = visible !== 0;
+    const active = Boolean(q || chosen || tags.length);
+    finder.dataset.active = String(active);
+    empty.hidden = visible !== 0;
+    if (speak) {
+      clearTimeout(announce);
+      announce = setTimeout(() => {
+        status.textContent = !active ? '顯示全部文章' : visible ? `${visible} 篇符合條件` : '沒有符合條件的文章';
+      }, 400);
+    }
     if (updateUrl) {
       const url = new URL(location.href);
-      for (const field of fields) {
-        if (field.value) url.searchParams.set(field.name, field.value);
-        else url.searchParams.delete(field.name);
-      }
-      history.replaceState(null, '', url);
+      for (const key of keys) url.searchParams.delete(key);
+      if (q) url.searchParams.set('q', q);
+      if (chosen) url.searchParams.set('category', chosen);
+      for (const tag of tags) url.searchParams.append('tag', tag);
+      history.replaceState(history.state, '', url);
     }
   }
-  form.hidden = false;
-  filter(false);
-  form.addEventListener('input', () => filter(true));
-  form.addEventListener('submit', event => { event.preventDefault(); filter(true); });
-  form.addEventListener('reset', () => requestAnimationFrame(() => filter(true)));
+
+  function clear() {
+    search.value = '';
+    for (const radio of radios) radio.checked = radio.value === '';
+    for (const box of boxes) box.checked = false;
+    apply();
+    search.focus();
+  }
+
+  finder.hidden = false;
+  apply({ speak: false });
+  finder.addEventListener('input', () => apply());
+  finder.addEventListener('submit', event => { event.preventDefault(); apply(); });
+  for (const button of document.querySelectorAll('[data-clear]')) button.addEventListener('click', clear);
 }
 
 // Footer content appears once the reader reaches the end of the page.
