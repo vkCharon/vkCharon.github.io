@@ -89,7 +89,7 @@ button, select { cursor: pointer; }
 .wrap { width: 100%; max-width: calc(1120px + 2 * var(--inset)); padding-inline: var(--inset); margin-inline: auto; }
 .frame { padding-inline: var(--inset); }
 /* Header and main fill the first screen, so the footer always starts below the fold. */
-.screen { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; min-height: 100svh; }
+.screen { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); min-height: 100vh; min-height: 100svh; }
 main.home { display: grid; max-width: none; }
 h1, h2, h3, p, figure { margin: 0; }
 h1, h2 { font-family: var(--display); text-wrap: balance; }
@@ -187,7 +187,7 @@ footer[data-reveal="pending"] .foot { opacity: 0; translate: -24px 0; }
 .finder { display: grid; gap: 24px; margin-bottom: 40px; }
 .finder .label { display: block; padding: 0; margin-bottom: 8px; color: var(--quiet); }
 .finder-field { display: flex; gap: 12px; }
-.finder-field input { flex: 1; min-width: 0; min-height: 52px; padding: 12px 16px; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: 1.125rem; -webkit-appearance: none; appearance: none; }
+.finder-field input { flex: 1 1 0; width: 0; min-width: 0; min-height: 52px; padding: 12px 16px; background: var(--raised); color: var(--ink); border: 1px solid var(--edge); font-size: 1.125rem; -webkit-appearance: none; appearance: none; }
 .finder-field input::placeholder { color: var(--quiet); opacity: 1; }
 /* Keeps its place so the list never jumps when the first condition appears. */
 .finder[data-active="false"] [data-clear] { visibility: hidden; }
