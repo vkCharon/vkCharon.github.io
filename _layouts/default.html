@@ -31,16 +31,12 @@
   <div class="screen">
     <header class="mast frame">
       <a class="brand" href="{{ '/' | relative_url }}"{% if page.home %} aria-current="page"{% endif %}><img src="{{ '/assets/mark.svg' | relative_url }}" width="40" height="40" alt="ChR 平面誌首頁"><span class="imprint">維/卡戎</span></a>
-      <div class="mast-actions">
-        {% unless page.home %}
-          <nav aria-label="主要導覽">
-            {%- comment -%} Articles and case studies share one index, so both mark 文章 as the current section. {%- endcomment -%}
-            <a href="{{ '/posts/' | relative_url }}"{% if page.url == '/posts/' %} aria-current="page"{% elsif page.collection == 'posts' or page.collection == 'projects' %} aria-current="location"{% endif %}>文章</a>
-            <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>關於</a>
-          </nav>
-        {% endunless %}
-        <button id="theme" type="button" aria-pressed="false" hidden><span class="sr-only">淺色模式</span></button>
-      </div>
+      <nav aria-label="主要導覽">
+        {%- comment -%} Articles and case studies share one index, so both mark 文章 as the current section. {%- endcomment %}
+        <a href="{{ '/posts/' | relative_url }}"{% if page.url == '/posts/' %} aria-current="page"{% elsif page.collection == 'posts' or page.collection == 'projects' %} aria-current="location"{% endif %}>文章</a>
+        <a href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>關於</a>
+      </nav>
+      <button id="theme" type="button" aria-pressed="false" hidden><span class="sr-only">淺色模式</span></button>
     </header>
     <main id="main" class="wrap{% if page.home %} home{% endif %}" tabindex="-1">{{ content }}</main>
   </div>
@@ -50,7 +46,7 @@
         <a href="{{ site.profile_url }}">GitHub</a>
         <a href="{{ '/about/#contact' | relative_url }}">聯絡</a>
       </nav>
-      <p class="sign"><b class="brand">ChR</b><span>維/卡戎</span></p>
+      <p class="sign"><b>ChR</b><span>維/卡戎</span></p>
     </div>
   </footer>
 </body>

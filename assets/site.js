@@ -9,6 +9,33 @@ theme.addEventListener('click', () => {
   catch (error) { console.info('Theme preference not saved:', error.name); }
 });
 
+// The header stays pinned: it steps away while reading downwards and returns on the first
+// scroll up, at the top of the page, or whenever focus moves into it.
+const mast = document.querySelector('.mast');
+let lastY = scrollY;
+let queued = false;
+function settleMast() {
+  queued = false;
+  const y = Math.max(0, scrollY);
+  if (y <= mast.offsetHeight) {
+    mast.dataset.away = 'false';
+    lastY = y;
+  } else if (Math.abs(y - lastY) >= 8) {
+    mast.dataset.away = String(y > lastY && !mast.contains(document.activeElement));
+    lastY = y;
+  }
+}
+addEventListener('scroll', () => {
+  if (!queued) { queued = true; requestAnimationFrame(settleMast); }
+}, { passive: true });
+mast.addEventListener('focusin', () => { mast.dataset.away = 'false'; });
+
+// The homepage composition only moves while it is on screen.
+const print = document.querySelector('.print');
+if (print && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => print.classList.toggle('is-idle', !entry.isIntersecting)).observe(print);
+}
+
 const toc = document.querySelector('.toc');
 if (toc) {
   const headings = document.querySelectorAll('.prose h2[id], .prose h3[id]');
@@ -23,14 +50,16 @@ if (toc) {
   toc.hidden = headings.length === 0;
 }
 
-// One index searches articles and case studies with the same rules. Every condition
-// lives in a visible control and in the URL; clearing resets all of them together.
+// One index searches articles and case studies with the same rules. Categories and tags are
+// links whose addresses always describe the state they lead to; script applies them in place.
+// Every condition is visible and in the URL, and clearing resets all of them together.
 const finder = document.querySelector('.finder');
 if (finder) {
   const clean = value => value.normalize('NFKC').toLowerCase().trim();
-  const search = finder.elements.q;
-  const radios = Array.from(finder.querySelectorAll('input[name="category"]'));
-  const boxes = Array.from(finder.querySelectorAll('input[name="tag"]'));
+  const search = finder.querySelector('#q');
+  const categoryLinks = Array.from(finder.querySelectorAll('a[data-category]'));
+  const tagLinks = Array.from(finder.querySelectorAll('a[data-tag]'));
+  const known = tagLinks.map(link => link.dataset.tag);
   const empty = document.querySelector('#empty');
   const status = document.querySelector('#status');
   const entries = Array.from(document.querySelectorAll('[data-entry]'), element => ({
@@ -39,64 +68,84 @@ if (finder) {
     tags: JSON.parse(element.dataset.tags),
     text: clean(element.dataset.search),
   }));
-  const keys = ['q', 'category', 'tag'];
 
-  // Older links carry a single ?tag= or ?category=. Values without a matching control are
+  // Older links carry a single ?tag= or ?category=. Values without a matching link are
   // dropped, so no condition can stay active without being shown.
   const params = new URLSearchParams(location.search);
-  search.value = params.get('q') || '';
-  const category = params.get('category') || '';
-  const knownCategory = radios.some(radio => radio.value === category) ? category : '';
-  for (const radio of radios) radio.checked = radio.value === knownCategory;
-  const wanted = params.getAll('tag');
-  for (const box of boxes) box.checked = wanted.includes(box.value);
+  const asked = params.get('category') || '';
+  const state = {
+    q: params.get('q') || '',
+    category: categoryLinks.some(link => link.dataset.category === asked) ? asked : '',
+    tags: known.filter(tag => params.getAll('tag').includes(tag)),
+  };
+  search.value = state.q;
+
+  const address = ({ q, category, tags }) => {
+    const query = new URLSearchParams();
+    if (q) query.set('q', q);
+    if (category) query.set('category', category);
+    for (const tag of tags) query.append('tag', tag);
+    const text = query.toString();
+    return location.pathname + (text ? '?' + text : '');
+  };
+  const toggled = tag => state.tags.includes(tag)
+    ? state.tags.filter(chosen => chosen !== tag)
+    : known.filter(item => item === tag || state.tags.includes(item));
 
   let announce;
-  function apply({ updateUrl = true, speak = true } = {}) {
-    const q = search.value.trim();
-    const terms = clean(q).split(/\s+/).filter(Boolean);
-    const chosen = radios.find(radio => radio.checked)?.value || '';
-    const tags = boxes.filter(box => box.checked).map(box => box.value);
+  function render({ speak = true } = {}) {
+    state.q = search.value.trim();
+    const terms = clean(state.q).split(/\s+/).filter(Boolean);
     let visible = 0;
     for (const entry of entries) {
       const match = terms.every(term => entry.text.includes(term)) &&
-        (!chosen || entry.category === chosen) &&
-        tags.every(tag => entry.tags.includes(tag));
+        (!state.category || entry.category === state.category) &&
+        state.tags.every(tag => entry.tags.includes(tag));
       entry.element.hidden = !match;
       if (match) visible++;
     }
-    const active = Boolean(q || chosen || tags.length);
+    for (const link of categoryLinks) {
+      link.setAttribute('aria-current', String(link.dataset.category === state.category));
+      link.href = address({ ...state, category: link.dataset.category });
+    }
+    for (const link of tagLinks) {
+      link.setAttribute('aria-current', String(state.tags.includes(link.dataset.tag)));
+      link.href = address({ ...state, tags: toggled(link.dataset.tag) });
+    }
+    const active = Boolean(state.q || state.category || state.tags.length);
     finder.dataset.active = String(active);
     empty.hidden = visible !== 0;
+    history.replaceState(history.state, '', address(state) + location.hash);
     if (speak) {
       clearTimeout(announce);
       announce = setTimeout(() => {
         status.textContent = !active ? '顯示全部文章' : visible ? `${visible} 篇符合條件` : '沒有符合條件的文章';
       }, 400);
     }
-    if (updateUrl) {
-      const url = new URL(location.href);
-      for (const key of keys) url.searchParams.delete(key);
-      if (q) url.searchParams.set('q', q);
-      if (chosen) url.searchParams.set('category', chosen);
-      for (const tag of tags) url.searchParams.append('tag', tag);
-      history.replaceState(history.state, '', url);
-    }
   }
 
   function clear() {
     search.value = '';
-    for (const radio of radios) radio.checked = radio.value === '';
-    for (const box of boxes) box.checked = false;
-    apply();
+    state.category = '';
+    state.tags = [];
+    render();
     search.focus();
   }
 
-  finder.hidden = false;
-  apply({ speak: false });
-  finder.addEventListener('input', () => apply());
-  finder.addEventListener('submit', event => { event.preventDefault(); apply(); });
+  // A plain click applies the filter in place; modified clicks open the link's address as usual.
+  finder.addEventListener('click', event => {
+    const link = event.target.closest('a[data-category], a[data-tag]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if ('category' in link.dataset) state.category = link.dataset.category;
+    else state.tags = toggled(link.dataset.tag);
+    render();
+  });
+  search.addEventListener('input', () => render());
+  finder.addEventListener('submit', event => { event.preventDefault(); render(); });
   for (const button of document.querySelectorAll('[data-clear]')) button.addEventListener('click', clear);
+  finder.hidden = false;
+  render({ speak: false });
 }
 
 // Footer content appears once the reader reaches the end of the page.

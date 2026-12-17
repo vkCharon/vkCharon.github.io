@@ -17,39 +17,42 @@ description: 搜尋 ChR 的文章與專案，依分類或標籤篩選閱讀。
 {%- endfor -%}
 {%- assign categories = categories | uniq | sort -%}
 {%- assign tags = tags | uniq | sort_natural -%}
-<div class="page-head"><p class="kicker label">Index 01 / Writing</p><h1>文章索引</h1><p class="dek">從一個排版細節開始，讀到它背後的實作。</p></div>
-<section aria-label="瀏覽文章" class="archive section">
+<header class="page-head"><h1>文章索引</h1><p class="dek">從一個排版細節開始，讀到它背後的實作。</p></header>
+<section aria-label="瀏覽文章">
   <h2 class="sr-only">全部文章</h2>
+  {%- comment -%}
+    Filters are links that carry their state in the URL, as the Tag rules ask for clickable
+    categories. Script keeps their addresses current and filters in place; without it the
+    finder stays hidden and the full list reads as is.
+  {%- endcomment %}
   <form role="search" aria-label="篩選文章" class="finder" data-active="false" hidden>
-    <div class="finder-query">
-      <label for="q" class="label">搜尋</label>
-      <div class="finder-field">
-        <input id="q" type="search" name="q" placeholder="標題、摘要或標籤" autocomplete="off" enterkeyhint="search">
-        <button class="button secondary" type="button" data-clear>清除篩選</button>
-      </div>
+    <div class="finder-row">
+      <label for="q" class="key">搜尋</label>
+      <input id="q" type="search" name="q" placeholder="標題、摘要或標籤" autocomplete="off" enterkeyhint="search">
     </div>
-    <fieldset class="chips">
-      <legend class="label">分類</legend>
-      <div class="chip-row">
-        <label><input type="radio" name="category" value="" checked><span>全部</span></label>
+    <div class="finder-row" role="group" aria-labelledby="key-category">
+      <span id="key-category" class="key">分類</span>
+      <ul class="filters">
+        <li><a href="{{ '/posts/' | relative_url }}" data-category="" aria-current="true">全部</a></li>
         {%- for category in categories %}
-        <label><input type="radio" name="category" value="{{ category | escape }}"><span>{{ category | escape }}</span></label>
+        <li><a href="{{ '/posts/' | relative_url }}?category={{ category | url_encode }}" data-category="{{ category | escape }}" aria-current="false">{{ category | escape }}</a></li>
         {%- endfor %}
-      </div>
-    </fieldset>
-    <fieldset class="chips">
-      <legend class="label">標籤</legend>
-      <div class="chip-row">
+      </ul>
+    </div>
+    <div class="finder-row" role="group" aria-labelledby="key-tag">
+      <span id="key-tag" class="key">標籤</span>
+      <ul class="filters">
         {%- for tag in tags %}
-        <label><input type="checkbox" name="tag" value="{{ tag | escape }}"><span>{{ tag | escape }}</span></label>
+        <li><a href="{{ '/posts/' | relative_url }}?tag={{ tag | url_encode }}" data-tag="{{ tag | escape }}" aria-current="false">{{ tag | escape }}</a></li>
         {%- endfor %}
-      </div>
-    </fieldset>
+      </ul>
+    </div>
+    <div class="finder-end"><button class="button quiet" type="button" data-clear>清除篩選</button></div>
   </form>
   <p id="status" class="sr-only" role="status" aria-live="polite"></p>
   <div class="grid">{% for entry in entries %}{% include card.html entry=entry searchable=true %}{% endfor %}</div>
   <div id="empty" class="empty" hidden>
     <p>沒有符合條件的文章。</p>
-    <button class="button secondary" type="button" data-clear>清除篩選</button>
+    <button class="button quiet" type="button" data-clear>清除篩選</button>
   </div>
 </section>

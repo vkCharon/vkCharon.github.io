@@ -1,14 +1,9 @@
 ---
 title: 關於 ChR
 description: 關於平面誌的作者、實作領域與聯絡方式。
+layout: article
+dek: 我是 ChR，以 vkCharon 的名字在 GitHub 上發表。平面誌是我的個人工作筆記：一部分是看版面時的觀察，另一部分是把想法做成網頁的過程。
 ---
-<div class="reader prose" markdown="1">
-<p class="kicker label">Index 03 / Colophon</p>
-
-# 關於 ChR
-
-我是 ChR，以 vkCharon 的名字在 GitHub 上發表。平面誌是我的個人工作筆記：一部分是看版面時的觀察，另一部分是把想法做成網頁的過程。
-
 ## 實作領域
 
 - **網頁構成**　用字級、留白與幾何形狀建立閱讀順序。
@@ -20,4 +15,3 @@ description: 關於平面誌的作者、實作領域與聯絡方式。
 勘誤、無障礙問題或文章建議，請透過[網站的 GitHub Issues]({{ site.repo_url }}/issues) 聯絡。這是公開管道，請不要留下私人資料。
 
 [GitHub 作者主頁]({{ site.profile_url }})
-</div>

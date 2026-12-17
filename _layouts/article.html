@@ -1,23 +1,34 @@
 ---
 layout: default
 ---
+{%- comment -%}
+  One reading layout for articles, case studies and About: the same page head as the index,
+  then the text. Category and issue sit in the date line as Tags instead of an eyebrow.
+{%- endcomment -%}
+{%- assign listed = false -%}
+{%- if page.collection == 'posts' or page.collection == 'projects' -%}{%- assign listed = true -%}{%- endif -%}
+{%- assign topics = '' | split: '' -%}
+{%- if page.tags -%}{%- assign topics = topics | concat: page.tags -%}{%- endif -%}
+{%- if page.stack -%}{%- assign topics = topics | concat: page.stack -%}{%- endif -%}
+{%- assign topics = topics | uniq -%}
+{%- assign dek = page.dek | default: page.description -%}
 <article class="reader">
-  <a class="back" href="{{ '/posts/' | relative_url }}">回到文章索引</a>
-  {% if page.collection == 'projects' %}
-    <p class="kicker label">Case study / {{ page.serial }}</p>
-  {% else %}
-    <p class="kicker label">{{ page.categories | first }} / EP.{{ page.serial }}</p>
-  {% endif %}
-  <h1>{{ page.title | escape }}</h1>
-  <p class="dek">{{ page.description | escape }}</p>
-  <p class="meta">ChR · <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time> · {% include time.html doc=page %}</p>
-  {% if page.tags %}
-    <div class="tags">{% for tag in page.tags %}<a href="{{ '/posts/' | relative_url }}?tag={{ tag | url_encode }}">{{ tag | escape }}</a>{% endfor %}</div>
-  {% endif %}
-  {% if page.stack %}
-    <div class="tags">{% for tech in page.stack %}<a href="{{ '/posts/' | relative_url }}?tag={{ tech | url_encode }}">{{ tech | escape }}</a>{% endfor %}</div>
-  {% endif %}
-  <nav class="toc" aria-label="本文目錄" hidden><p class="label">本文目錄 / Contents</p><ol></ol></nav>
+  <header class="page-head">
+    <h1>{{ page.title | escape }}</h1>
+    {% if dek %}<p class="dek">{{ dek | escape }}</p>{% endif %}
+    {%- if listed %}
+    <p class="meta"><span class="tag persona">{{ page.categories | first }}</span><span class="tag">{% if page.collection == 'projects' %}專案{% else %}EP.{{ page.serial }}{% endif %}</span><span><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time> · {% include time.html doc=page %}</span></p>
+    {%- if topics.size > 0 %}
+    <ul class="filters" aria-label="標籤">{% for topic in topics %}<li><a href="{{ '/posts/' | relative_url }}?tag={{ topic | url_encode }}">{{ topic | escape }}</a></li>{% endfor %}</ul>
+    {%- endif %}
+    {%- endif %}
+  </header>
+  <nav class="toc" aria-label="本文目錄" hidden><p class="key">本文目錄</p><ol></ol></nav>
   <div class="prose">{{ content }}</div>
-  {% if page.repository_link %}<a class="button secondary" href="{{ page.repository_link }}">查看 GitHub 原始碼</a>{% endif %}
+  {%- if listed %}
+  <div class="reader-end">
+    {% if page.repository_link %}<a class="button quiet" href="{{ page.repository_link }}">查看 GitHub 原始碼</a>{% endif %}
+    <a href="{{ '/posts/' | relative_url }}">回到文章索引</a>
+  </div>
+  {%- endif %}
 </article>

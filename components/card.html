@@ -8,9 +8,9 @@
     {% if entry.cover %}
       <img class="plate" width="640" height="360" loading="lazy" decoding="async" src="{{ entry.cover | relative_url }}" alt="{{ entry.cover_alt | default: '' | escape }}">
     {% else %}
-      <span class="plate {% case card_category %}{% when '前端' %}disc{% when '出版' %}cross{% else %}square{% endcase %}" aria-hidden="true"><i></i><i></i></span>
+      <span class="plate {% case card_category %}{% when '前端' %}circle{% when '出版' %}cross{% else %}square{% endcase %}" aria-hidden="true"><i></i><i></i><i></i></span>
     {% endif %}
-    <span class="meta"><span class="tag">{{ card_category }}</span><time datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: '%Y.%m.%d' }}</time></span>
+    <span class="meta"><span class="tag persona">{{ card_category }}</span>{% if entry.collection == 'projects' %}<span class="tag">專案</span>{% endif %}<time datetime="{{ entry.date | date_to_xmlschema }}">{{ entry.date | date: '%Y.%m.%d' }}</time></span>
     <h3>{{ entry.title | escape }}</h3>
   </a>
   <p>{{ entry.description | escape }}</p>
