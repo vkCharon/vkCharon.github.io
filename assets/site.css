@@ -315,8 +315,10 @@ footer[data-reveal="pending"] .foot { opacity: 0; translate: -24px 0; }
 }
 /* Switching between pages: a persona plane cuts across the old page along the tilt
    axis, then gives way to the new one, while the header stays put. The edges run perpendicular
-   to the axis (tan 12° ≈ 0.2126). Browsers without cross-document view transitions just navigate. */
+   to the axis (tan 12° ≈ 0.2126). Every page takes part, the homepage included; with reduced motion,
+   and in browsers without cross-document view transitions, the next page simply appears. */
 @media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
   .mast { view-transition-name: mast; }
   ::view-transition-group(mast) { animation: none; }
   ::view-transition-old(mast) { animation: none; opacity: 0; }
@@ -339,7 +341,6 @@ footer[data-reveal="pending"] .foot { opacity: 0; translate: -24px 0; }
   .card-link:is(:hover, :focus-visible) .plate i, .primary:hover { translate: none; }
   .foot { transition: opacity 120ms linear; }
   footer[data-reveal="pending"] .foot { translate: none; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 120ms; }
 }
 @media print {
   .mast { position: static; translate: none; }
