@@ -50,47 +50,39 @@ if (toc) {
   toc.hidden = headings.length === 0;
 }
 
-// One index searches articles and case studies with the same rules. Categories and tags are
-// links whose addresses always describe the state they lead to; script applies them in place.
+// One index searches articles and case studies with the same rules. Categories are links
+// whose addresses always describe the state they lead to; script applies them in place.
 // Every condition is visible and in the URL, and clearing resets all of them together.
 const finder = document.querySelector('.finder');
 if (finder) {
   const clean = value => value.normalize('NFKC').toLowerCase().trim();
   const search = finder.querySelector('#q');
   const categoryLinks = Array.from(finder.querySelectorAll('a[data-category]'));
-  const tagLinks = Array.from(finder.querySelectorAll('a[data-tag]'));
-  const known = tagLinks.map(link => link.dataset.tag);
   const empty = document.querySelector('#empty');
   const status = document.querySelector('#status');
   const entries = Array.from(document.querySelectorAll('[data-entry]'), element => ({
     element,
     category: element.dataset.category,
-    tags: JSON.parse(element.dataset.tags),
     text: clean(element.dataset.search),
   }));
 
-  // Older links carry a single ?tag= or ?category=. Values without a matching link are
-  // dropped, so no condition can stay active without being shown.
+  // The searched text includes every tag, so the tags in older ?tag= links join the query.
+  // An unknown category is dropped, so no condition can stay active without being shown.
   const params = new URLSearchParams(location.search);
   const asked = params.get('category') || '';
   const state = {
-    q: params.get('q') || '',
+    q: [params.get('q'), ...params.getAll('tag')].filter(Boolean).join(' '),
     category: categoryLinks.some(link => link.dataset.category === asked) ? asked : '',
-    tags: known.filter(tag => params.getAll('tag').includes(tag)),
   };
   search.value = state.q;
 
-  const address = ({ q, category, tags }) => {
+  const address = ({ q, category }) => {
     const query = new URLSearchParams();
     if (q) query.set('q', q);
     if (category) query.set('category', category);
-    for (const tag of tags) query.append('tag', tag);
     const text = query.toString();
     return location.pathname + (text ? '?' + text : '');
   };
-  const toggled = tag => state.tags.includes(tag)
-    ? state.tags.filter(chosen => chosen !== tag)
-    : known.filter(item => item === tag || state.tags.includes(item));
 
   let announce;
   function render({ speak = true } = {}) {
@@ -99,8 +91,7 @@ if (finder) {
     let visible = 0;
     for (const entry of entries) {
       const match = terms.every(term => entry.text.includes(term)) &&
-        (!state.category || entry.category === state.category) &&
-        state.tags.every(tag => entry.tags.includes(tag));
+        (!state.category || entry.category === state.category);
       entry.element.hidden = !match;
       if (match) visible++;
     }
@@ -108,11 +99,7 @@ if (finder) {
       link.setAttribute('aria-current', String(link.dataset.category === state.category));
       link.href = address({ ...state, category: link.dataset.category });
     }
-    for (const link of tagLinks) {
-      link.setAttribute('aria-current', String(state.tags.includes(link.dataset.tag)));
-      link.href = address({ ...state, tags: toggled(link.dataset.tag) });
-    }
-    const active = Boolean(state.q || state.category || state.tags.length);
+    const active = Boolean(state.q || state.category);
     finder.dataset.active = String(active);
     empty.hidden = visible !== 0;
     history.replaceState(history.state, '', address(state) + location.hash);
@@ -127,18 +114,16 @@ if (finder) {
   function clear() {
     search.value = '';
     state.category = '';
-    state.tags = [];
     render();
     search.focus();
   }
 
   // A plain click applies the filter in place; modified clicks open the link's address as usual.
   finder.addEventListener('click', event => {
-    const link = event.target.closest('a[data-category], a[data-tag]');
+    const link = event.target.closest('a[data-category]');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if ('category' in link.dataset) state.category = link.dataset.category;
-    else state.tags = toggled(link.dataset.tag);
+    state.category = link.dataset.category;
     render();
   });
   search.addEventListener('input', () => render());

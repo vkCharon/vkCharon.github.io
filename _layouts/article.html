@@ -22,7 +22,7 @@ layout: default
     {%- if listed %}
     <p class="meta"><span class="tag persona">{{ page.categories | first }}</span><span class="tag">{% if page.collection == 'projects' %}專案{% else %}EP.{{ page.serial }}{% endif %}</span><span><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%Y.%m.%d' }}</time> · {% include time.html doc=page %}</span></p>
     {%- if topics.size > 0 %}
-    <ul class="filters" aria-label="標籤">{% for topic in topics %}<li><a href="{{ '/posts/' | relative_url }}?tag={{ topic | url_encode }}">{{ topic | escape }}</a></li>{% endfor %}</ul>
+    <ul class="filters" aria-label="標籤">{% for topic in topics %}<li><a href="{{ '/posts/' | relative_url }}?q={{ topic | url_encode }}">{{ topic | escape }}</a></li>{% endfor %}</ul>
     {%- endif %}
     {%- endif %}
   </header>

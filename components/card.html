@@ -3,7 +3,7 @@
 {%- assign card_tags = entry.tags -%}
 {%- if entry.stack -%}{%- assign card_tags = card_tags | concat: entry.stack | uniq -%}{%- endif -%}
 {%- capture card_search -%}{{ entry.title }} {{ entry.description }} {{ card_category }} {{ card_tags | join: ' ' }}{%- endcapture -%}
-<article class="card"{% if include.searchable %} data-entry data-category="{{ card_category | escape }}" data-tags="{{ card_tags | jsonify | escape }}" data-search="{{ card_search | strip_newlines | escape }}"{% endif %}>
+<article class="card"{% if include.searchable %} data-entry data-category="{{ card_category | escape }}" data-search="{{ card_search | strip_newlines | escape }}"{% endif %}>
   <a href="{{ entry.url | relative_url }}" class="card-link">
     {% if entry.cover %}
       <img class="plate" width="640" height="360" loading="lazy" decoding="async" src="{{ entry.cover | relative_url }}" alt="{{ entry.cover_alt | default: '' | escape }}">
