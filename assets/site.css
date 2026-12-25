@@ -93,6 +93,8 @@ button, input { font: inherit; border-radius: var(--md-sys-shape-corner-none); }
 button { cursor: pointer; }
 .wrap { width: 100%; max-width: calc(1120px + 2 * var(--inset)); padding-inline: var(--inset); margin-inline: auto; }
 .frame { padding-inline: var(--inset); }
+/* space-16 between the content and the footer, on every page; only the homepage plate runs to the fold. */
+main:not(.home) { padding-bottom: 64px; }
 /* Header and main fill the first screen, so the footer always starts below the fold. */
 .screen { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); min-height: 100vh; min-height: 100svh; }
 main.home { display: grid; max-width: none; }
@@ -178,7 +180,7 @@ h3 { font: 600 1.125rem/1.55 var(--sans); text-wrap: balance; }
 /* The clear control keeps its place, so the list never jumps when the first condition appears. */
 .finder-end { display: flex; justify-content: flex-end; min-height: 40px; margin-block: 16px 32px; }
 .finder[data-active="false"] .finder-end .button { visibility: hidden; }
-.empty { display: grid; justify-items: start; gap: 16px; padding-block: 16px 48px; }
+.empty { display: grid; justify-items: start; gap: 16px; padding-top: 16px; }
 /* PostCard: plate, category and date, title, excerpt; no frame, separated by the grid gap. */
 .grid { display: grid; gap: 32px; }
 .card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -202,7 +204,7 @@ h3 { font: 600 1.125rem/1.55 var(--sans); text-wrap: balance; }
 .cross i:nth-child(3) { left: 12%; top: 14%; width: 10%; aspect-ratio: 1; background: var(--steel); }
 /* Reading pages (articles, case studies, About) share one column on the page's left edge; from
    960px the table of contents takes the open space on the right. */
-.reader { display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 64px; overflow-wrap: anywhere; }
+.reader { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 .reader > * { max-width: 640px; }
 .toc { margin-bottom: 32px; padding-block: 12px 16px; border-block: 1px solid var(--rule); }
 .toc .key { padding: 0; }
