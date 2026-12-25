@@ -12,6 +12,9 @@ layout: default
 {%- if page.stack -%}{%- assign topics = topics | concat: page.stack -%}{%- endif -%}
 {%- assign topics = topics | uniq -%}
 {%- assign dek = page.dek | default: page.description -%}
+{%- comment -%} Only articles and case studies with headings get a table of contents; About is not a post. {%- endcomment -%}
+{%- assign has_toc = false -%}
+{%- if listed -%}{%- if content contains '<h2' or content contains '<h3' -%}{%- assign has_toc = true -%}{%- endif -%}{%- endif -%}
 <article class="reader">
   <header class="page-head">
     <h1>{{ page.title | escape }}</h1>
@@ -23,7 +26,9 @@ layout: default
     {%- endif %}
     {%- endif %}
   </header>
+  {%- if has_toc %}
   <nav class="toc" aria-label="本文目錄" hidden><p class="key">本文目錄</p><ol></ol></nav>
+  {%- endif %}
   <div class="prose">{{ content }}</div>
   {%- if listed %}
   <div class="reader-end">
