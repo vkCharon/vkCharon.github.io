@@ -27,11 +27,9 @@ description: 搜尋 ChR 的文章與專案，依分類或標籤篩選閱讀。
   {%- endcomment %}
   <form role="search" aria-label="篩選文章" class="finder" data-active="false" hidden>
     <div class="finder-row">
-      <label for="q" class="key">搜尋</label>
-      <input id="q" type="search" name="q" placeholder="標題、摘要或標籤" autocomplete="off" enterkeyhint="search">
+      <input id="q" type="search" name="q" aria-label="搜尋文章" placeholder="標題、摘要或標籤" autocomplete="off" enterkeyhint="search">
     </div>
-    <div class="finder-row" role="group" aria-labelledby="key-category">
-      <span id="key-category" class="key">分類</span>
+    <div class="finder-row" role="group" aria-label="分類">
       <ul class="filters">
         <li><a href="{{ '/posts/' | relative_url }}" data-category="" aria-current="true">全部</a></li>
         {%- for category in categories %}
@@ -39,8 +37,7 @@ description: 搜尋 ChR 的文章與專案，依分類或標籤篩選閱讀。
         {%- endfor %}
       </ul>
     </div>
-    <div class="finder-row" role="group" aria-labelledby="key-tag">
-      <span id="key-tag" class="key">標籤</span>
+    <div class="finder-row" role="group" aria-label="標籤">
       <ul class="filters">
         {%- for tag in tags %}
         <li><a href="{{ '/posts/' | relative_url }}?tag={{ tag | url_encode }}" data-tag="{{ tag | escape }}" aria-current="false">{{ tag | escape }}</a></li>
