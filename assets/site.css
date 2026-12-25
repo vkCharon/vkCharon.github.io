@@ -202,8 +202,9 @@ h3 { font: 600 1.125rem/1.55 var(--sans); text-wrap: balance; }
 .cross i:nth-child(1) { z-index: 1; left: 22%; top: 45%; width: 64%; height: 11%; background: var(--red); transform: rotate(var(--tilt-axis)); box-shadow: var(--echo); }
 .cross i:nth-child(2) { left: 34%; top: 45%; width: 40%; height: 11%; background: var(--ink); transform: rotate(78deg); }
 .cross i:nth-child(3) { left: 12%; top: 14%; width: 10%; aspect-ratio: 1; background: var(--steel); }
-/* Reading pages (articles, case studies, About) share one column on the page's left edge; from
-   960px the table of contents takes the open space on the right. */
+/* Reading pages (articles, case studies, About) share one 640px column. The table of contents comes
+   before the text; from 960px it stands to the left of it: 192 + 64 + 640 is exactly the narrowest
+   main column there, so the text never gives up width. */
 .reader { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 .reader > * { max-width: 640px; }
 .toc { margin-bottom: 32px; padding-block: 12px 16px; border-block: 1px solid var(--rule); }
@@ -254,11 +255,10 @@ footer[data-reveal="pending"] .foot { opacity: 0; translate: -24px 0; }
   .specimen { margin-inline-start: 0; }
   .print { flex-basis: 0; }
   .mast nav { margin-inline-start: 48px; }
-  .reader { grid-template-columns: minmax(0, 640px) minmax(0, 1fr); column-gap: 64px; }
-  .reader > .page-head { grid-area: 1 / 1; }
-  .reader > .prose { grid-area: 2 / 1; }
-  .reader > .reader-end { grid-area: 3 / 1; }
-  .reader > .toc { grid-area: 1 / 2 / 4 / 3; align-self: start; position: sticky; top: calc(var(--mast-h) + 24px); width: min(100%, 240px); margin: 48px 0 0; padding-block: 0; border-block: 0; }
+  .has-toc { grid-template-columns: 192px minmax(0, 640px); column-gap: 64px; }
+  .has-toc > .page-head { grid-column: 1 / -1; }
+  .has-toc > .toc { grid-area: 2 / 1; align-self: start; position: sticky; top: calc(var(--mast-h) + 24px); margin: 0; padding-block: 0; border-block: 0; }
+  .has-toc > :is(.prose, .reader-end) { grid-column: 2; }
 }
 @media (min-width: 1200px) {
   :root { --inset: 85px; }

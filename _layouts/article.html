@@ -15,7 +15,7 @@ layout: default
 {%- comment -%} Only articles and case studies with headings get a table of contents; About is not a post. {%- endcomment -%}
 {%- assign has_toc = false -%}
 {%- if listed -%}{%- if content contains '<h2' or content contains '<h3' -%}{%- assign has_toc = true -%}{%- endif -%}{%- endif -%}
-<article class="reader">
+<article class="reader{% if has_toc %} has-toc{% endif %}">
   <header class="page-head">
     <h1>{{ page.title | escape }}</h1>
     {% if dek %}<p class="dek">{{ dek | escape }}</p>{% endif %}
